@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Analizador Léxico</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 40px;
+      background-color: #f4f4f4;
+      color: #333;
+    }
+    h1 {
+      color: #007acc;
+      text-align: center;
+    }
+    textarea {
+      width: 100%;
+      max-width: 800px;
+      height: 200px;
+      padding: 10px;
+      margin-bottom: 20px;
+      font-size: 1rem;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      background-color: #007acc;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover {
+      background-color: #005c99;
+    }
+    table {
+      width: 100%;
+      max-width: 800px;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #007acc;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    #contenedor {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="contenedor">
+    <h1>Analizador Léxico</h1>
+    <textarea id="codigo" placeholder="Escribe tu código aquí..."></textarea><br>
+    <button onclick="analizar()">Analizar</button>
+    <table>
+      <thead><tr><th>Lexema</th><th>Categoría</th><th>Posición</th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+    <h3>Errores léxicos:</h3>
+    <ul id="errores"></ul>
+  </div>
+
+  <script>
+    async function analizar() {
+    const codigo = document.getElementById('codigo').value;
+    const res = await fetch('/analizar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: codigo }) 
+    });
+
+    
+    const datos = await res.json();
+    const tokens = datos.tokens || [];
+    const errores = datos.errores || [];
+
+    // Mostrar los tokens en la tabla
+    const tabla = document.getElementById('tabla');
+    tabla.innerHTML = '';
+    tokens.forEach(t => {
+      tabla.innerHTML += `<tr>
+        <td>${t.lexema}</td>
+        <td>${t.categoria}</td>
+        <td>${t.posicion}</td>
+      </tr>`;
+    });
+
+    // Mostrar los errores debajo de la tabla
+    const listaErrores = document.getElementById('errores');
+    listaErrores.innerHTML = '';
+    if (errores.length === 0) {
+      listaErrores.innerHTML = '<li style="color:green;">Sin errores léxicos ✅</li>';
+    } else {
+      errores.forEach(e => {
+        listaErrores.innerHTML += `<li style="color:red;">
+          <b>${e.categoria}</b> → "${e.lexema}" (posición ${e.posicion})
+        </li>`;
+      });
+    }
+  }
+  </script>
+</body>
+</html>
